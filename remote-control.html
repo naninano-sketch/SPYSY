@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Console - تحكم متقدم</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="app-container">
+        <header>
+            <h1>⚙️ تحكم متقدم بالأجهزة وصدمات الحماية // CORE OPERATIONS</h1>
+            <div class="system-status">
+                <span>تأمين الاتصالات المشفرة</span>
+                <div class="status-dot"></div>
+            </div>
+        </header>
+
+        <div class="nav-bar">
+            <a href="dashboard.html" class="nav-link">📱 ملخص الجهاز</a>
+            <a href="camera.html" class="nav-link">📷 مراقبة الكاميرا</a>
+            <a href="audio.html" class="nav-link">🎤 مسجل الصوت</a>
+            <a href="notifications.html" class="nav-link">🔔 الإشعارات الواردة</a>
+            <a href="remote-control.html" class="nav-link active">⚙️ تحكم متقدم</a>
+        </div>
+
+        <div class="grid-3" style="grid-template-columns: 1fr 1fr;">
+            <!-- Actions Control operations Card -->
+            <div class="card">
+                <h2>📱 تشغيل تطبيقات عن بُعد</h2>
+                <p style="font-size: 0.8rem; color: #00aa00; margin-bottom: 20px;">توجيه الهاتف صامتاً لفتح ومحاكاة تشغيل أي تطبيق مثبت بشكل آلي وفوري بالخلفية.</p>
+
+                <div class="form-group">
+                    <label>اختر التطبيق للفتح</label>
+                    <select id="appSelector" class="selector">
+                        <option value="youtube">📺 يوتيوب (YouTube)</option>
+                        <option value="chrome">🌐 المتصفح كروم (Google Chrome)</option>
+                        <option value="whatsapp">💬 واتساب (WhatsApp)</option>
+                        <option value="maps">🗺️ خرائط جوجل (Google Maps)</option>
+                        <option value="https://google.com">🌐 فتح صفحة جوجل ويب</option>
+                    </select>
+                </div>
+
+                <button class="btn" onclick="launchApp()">🚀 إرسال إشارة الفتح // LAUNCH</button>
+            </div>
+
+            <!-- Lock and Alerts commands Card -->
+            <div class="card">
+                <h2>💬 إرسال تنبيه نصي إلى الهاتف</h2>
+                <p style="font-size: 0.8rem; color: #00aa00; margin-bottom: 20px;">كتابة وإظهار تنبيه أو رسالة فورية تظهر كبث ملء الشاشة أو شريط منبثق فجائي على هاتف العميل.</p>
+
+                <div class="form-group">
+                    <label>نص التنبيه المراد إرساله</label>
+                    <input type="text" id="alertMessage" class="form-control" placeholder="أنت تحت مراقبة المنظومة..." value="عزيزي، يرجى إعادة الهاتف للأعلى!">
+                </div>
+
+                <button class="btn" onclick="sendAlertMessage()">💬 إرسال التنبيه الفوري</button>
+            </div>
+        </div>
+
+        <div class="grid-3" style="grid-template-columns: 2fr 1fr;">
+            <!-- Left: Device Wipe Mock reset center card -->
+            <div class="card" style="border-color: #ff0055;">
+                <h2 style="color: #ff0055;">🚨 بروتوكول تدمير البيانات وحالة الطوارئ // WIPE PROTOCOL</h2>
+                <p style="font-size: 0.85rem; color: #aa0033; margin-bottom: 20px; line-height: 1.5;">
+                    عند تفعيل هذا الاتصال، سيقوم النظام تلقائياً ببدء محاكاة عملية تأمين ومسح وحجب كافة الصور، والاتصالات، والرسائل المخزنة بالهاتف فوراً لمنع تسريبها أو تداولها في حالة الفقدان التام أو السرقة الجبرية للهاتف.
+                </p>
+                
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn btn-danger" style="flex: 1;" onclick="triggerWipe()">🔄 بدء تدوير مسح البيانات</button>
+                    <button class="btn" style="flex: 1; border-color: #ffaa00; color: #ffaa00; text-shadow: 0 0 6px rgba(255,170,0,0.5);" onclick="triggerLock()">🔒 قفل الشاشة الفوري</button>
+                </div>
+            </div>
+
+            <!-- Right: Secondary diagnostic statuses -->
+            <div class="card">
+                <h2>🔋 طوارئ الطاقة هاتف</h2>
+                <p style="font-size: 0.8rem; color: #00aa00; margin-bottom: 12px;">منفذ محاكاة البطارية.</p>
+                <div style="font-size: 1.5rem; text-align: center; color: #39ff14; font-weight: bold; text-shadow: 0 0 10px #39ff14; margin-top:20px;">
+                    ⚡ 87% // متصل
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="matrix.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+    <script>
+        window.addEventListener('load', () => {
+            window.verifyAuth();
+        });
+
+        function launchApp() {
+            const val = document.getElementById('appSelector').value;
+            window.sendRemoteCommand("OPEN_APP", val);
+            alert("تم إرسال إشارة فتح التطبيق المشفر صامتاً للهاتف.");
+        }
+
+        function sendAlertMessage() {
+            const msg = document.getElementById('alertMessage').value;
+            window.sendRemoteCommand("SHOW_ALERT", msg);
+            alert("تم إرسال إشارة التنبيه النصي.");
+        }
+
+        function triggerLock() {
+            window.sendRemoteCommand("LOCK_PHONE");
+        }
+
+        function triggerWipe() {
+            if (confirm("🚨 تحذير أمني: هل تريد بالتأكيد بدء مسح ومحو بيانات البطاقات والملفات بالهاتف؟ لا يمكن إلغاء هذه العملية!")) {
+                window.sendRemoteCommand("WIPE_DATA");
+            }
+        }
+    </script>
+</body>
+</html>

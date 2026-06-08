@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Console - الإشعارات والرسائل</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="app-container">
+        <header>
+            <h1>🔔 إشعارات ورسائل الهاتف المستهدف // INCOMING TRANSMISSIONS</h1>
+            <div class="system-status">
+                <span>تم ربط قنوات الإرسال المباشرة</span>
+                <div class="status-dot"></div>
+            </div>
+        </header>
+
+        <div class="nav-bar">
+            <a href="dashboard.html" class="nav-link">📱 ملخص الجهاز</a>
+            <a href="camera.html" class="nav-link">📷 مراقبة الكاميرا</a>
+            <a href="audio.html" class="nav-link">🎤 مسجل الصوت</a>
+            <a href="notifications.html" class="nav-link active">🔔 الإشعارات الواردة</a>
+            <a href="remote-control.html" class="nav-link">⚙️ تحكم متقدم</a>
+        </div>
+
+        <div class="card">
+            <h2>🔔 الرسائل والإشعارات الواردة // SYSTEM LOGS</h2>
+            <p style="color: #00aa00; font-size: 0.8rem; margin-bottom: 20px;">تتبع الرسائل القصيرة (SMS)، إشعارات تطبيقات التواصل (واتساب، ماسنجر)، وتنبيهات النظام فور وصولها تلقائياً.</p>
+
+            <!-- Search bar & filters -->
+            <div class="grid-3" style="grid-template-columns: 2fr 1fr 1fr; gap: 15px; margin-bottom: 20px; align-items: end;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>بحث في المحتوى او التطبيق</label>
+                    <input type="text" id="searchInput" class="form-control" placeholder="اكتب للبحث..." oninput="filterLogs()">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>تصفية حسب التطبيق</label>
+                    <select id="appFilter" class="selector" onchange="filterLogs()">
+                        <option value="ALL">جميع التطبيقات</option>
+                        <option value="WhatsApp">واتساب (WhatsApp)</option>
+                        <option value="Messenger">ماسنجر (Messenger)</option>
+                        <option value="System">تنبيهات النظام</option>
+                    </select>
+                </div>
+                <div>
+                    <button class="btn" onclick="exportToPDF()" style="border-color: #39ff14; font-size: 0.85rem;">🖨️ طباعة وتصدير PDF</button>
+                </div>
+            </div>
+
+            <!-- Messages Table Display -->
+            <div style="overflow-x: auto;">
+                <table class="logs-table" id="notifTable">
+                    <thead>
+                        <tr>
+                            <th>التطبيق</th>
+                            <th>العنوان / المرسل</th>
+                            <th>محتوى الرسالة الإشعارية</th>
+                            <th>الوقت والتاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notifTableBody">
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #008800; padding: 40px;">
+                                جاري استيراد الحزم النصية من الهاتف صامتاً...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="matrix.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+    <script>
+        let cachedNotifs = [];
+
+        window.addEventListener('load', () => {
+            window.verifyAuth();
+            
+            // Watch incoming notification updates
+            window.bindNotifications((notifs) => {
+                cachedNotifs = notifs;
+                renderNotifs(notifs);
+            });
+        });
+
+        function renderNotifs(notifs) {
+            const body = document.getElementById('notifTableBody');
+            if (notifs.length === 0) {
+                body.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #008800; padding: 30px;">لا توجد أي إشعارات أو رسائل ملتقطة حتى الآن. سيتم التسجيل بمجرد استقبال إشعار بالهاتف.</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = notifs.map(n => `
+                <tr class="notif-row" data-app="${n.appName}">
+                    <td><span class="tag-badge">${n.appName}</span></td>
+                    <td style="font-weight: bold; color: #fff;">${n.title}</td>
+                    <td>${n.content}</td>
+                    <td>${new Date(n.timestamp).toLocaleString()}</td>
+                </tr>
+            `).join('');
+        }
+
+        function filterLogs() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const app = document.getElementById('appFilter').value;
+
+            let filtered = cachedNotifs;
+            if (app !== 'ALL') {
+                filtered = filtered.filter(n => n.appName.toLowerCase().includes(app.toLowerCase()));
+            }
+            if (query) {
+                filtered = filtered.filter(n => 
+                    n.appName.toLowerCase().includes(query) || 
+                    n.title.toLowerCase().includes(query) || 
+                    n.content.toLowerCase().includes(query)
+                );
+            }
+
+            renderNotifs(filtered);
+        }
+
+        function exportToPDF() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Control - دخول</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="app-container">
+        <center>
+            <div style="font-size: 3.5rem; text-shadow: 0 0 15px #0f0; margin-bottom: 20px;">📱</div>
+        </center>
+        
+        <div class="card login-box">
+            <h2 style="justify-content: center; color: #39ff14; font-size: 1.4rem;">
+                🟢 CONNECT DIRECTLY // اتصال فوري بالهاتف
+            </h2>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="deviceIdInput" style="font-weight: bold; font-size: 0.95rem; display: block; margin-bottom: 8px;">معرّف الجهاز المستهدف (TARGET ID)</label>
+                    <input type="text" id="deviceIdInput" class="form-control" placeholder="أدخل معرّف الجهاز (مثال: 123456)" required style="text-align: center; font-size: 1.4rem; letter-spacing: 2px; font-weight: bold; border-color: #39ff14;">
+                </div>
+
+                <div id="errorArea" style="color: #ff0055; font-size: 0.8rem; margin-bottom: 12px; text-align: center; display: none;">
+                    ✖ يرجى إدخال معرّف صالح مكون من 4 أرقام على الأقل.
+                </div>
+                
+                <button type="submit" class="btn">تفعيل الاتصال المباشر // CONNECT</button>
+            </form>
+            
+            <p style="text-align: center; font-size: 0.75rem; color: #00aa00; margin-top: 15px;">
+                * أدخل رقم المعرف الظاهر على شاشة تطبيق الهاتف للاتصال والتحكم فوراً دون تفويضات معقدة.
+            </p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="matrix.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+    <script>
+        function handleLogin(e) {
+            e.preventDefault();
+            const deviceId = document.getElementById('deviceIdInput').value.trim();
+            
+            const success = window.loginToConsole(deviceId);
+            if (success) {
+                window.location.href = "dashboard.html";
+            } else {
+                const errorArea = document.getElementById('errorArea');
+                errorArea.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
